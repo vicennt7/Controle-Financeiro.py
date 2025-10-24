@@ -1,0 +1,273 @@
+{% extends 'financas/base.html' %}
+
+{% block title %}Relatórios - Controle Financeiro{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="text-primary">
+            <i class="fas fa-chart-bar me-2"></i>Relatórios
+        </h2>
+        <p class="text-muted">Analise suas receitas e despesas por período</p>
+    </div>
+</div>
+
+<!-- Formulário de Filtros -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-0">
+        <h5 class="mb-0">
+            <i class="fas fa-filter me-2 text-primary"></i>Filtros do Relatório
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="{{ form.periodo.id_for_label }}" class="form-label">Período</label>
+                    {{ form.periodo }}
+                </div>
+                <div class="col-md-3">
+                    <label for="{{ form.data_inicio.id_for_label }}" class="form-label">Data Início</label>
+                    {{ form.data_inicio }}
+                </div>
+                <div class="col-md-3">
+                    <label for="{{ form.data_fim.id_for_label }}" class="form-label">Data Fim</label>
+                    {{ form.data_fim }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">&nbsp;</label>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-1"></i>Gerar Relatório
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                    <label for="{{ form.categoria.id_for_label }}" class="form-label">Categoria</label>
+                    {{ form.categoria }}
+                </div>
+                <div class="col-md-6">
+                    <label for="{{ form.conta.id_for_label }}" class="form-label">Conta</label>
+                    {{ form.conta }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if transacoes %}
+<!-- Resumo Financeiro -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-arrow-up fa-2x mb-2"></i>
+                <h3>R$ {{ receitas|floatformat:2 }}</h3>
+                <p class="mb-0">Total de Receitas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-danger text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-arrow-down fa-2x mb-2"></i>
+                <h3>R$ {{ despesas|floatformat:2 }}</h3>
+                <p class="mb-0">Total de Despesas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm {% if saldo >= 0 %}bg-info{% else %}bg-warning{% endif %} text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-balance-scale fa-2x mb-2"></i>
+                <h3>R$ {{ saldo|floatformat:2 }}</h3>
+                <p class="mb-0">Saldo do Período</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Gráfico de Despesas por Categoria -->
+    {% if despesas_categoria %}
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2 text-primary"></i>Despesas por Categoria
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="despesasChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Gráfico de Receitas por Categoria -->
+    {% if receitas_categoria %}
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2 text-primary"></i>Receitas por Categoria
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="receitasChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Tabela de Transações -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2 text-primary"></i>Transações do Período
+                    <small class="text-muted">({{ data_inicio|date:"d/m/Y" }} até {{ data_fim|date:"d/m/Y" }})</small>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Conta</th>
+                                <th>Valor</th>
+                                <th>Tipo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transacao in transacoes %}
+                            <tr>
+                                <td>{{ transacao.data|date:"d/m/Y" }}</td>
+                                <td>{{ transacao.descricao }}</td>
+                                <td>
+                                    {% if transacao.categoria %}
+                                    <span class="badge" style="background-color: {{ transacao.categoria.cor }}">
+                                        {{ transacao.categoria.nome }}
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ transacao.conta.nome }}</td>
+                                <td>
+                                    <span class="badge {% if transacao.tipo == 'receita' %}bg-success{% elif transacao.tipo == 'despesa' %}bg-danger{% else %}bg-info{% endif %}">
+                                        R$ {{ transacao.valor|floatformat:2 }}
+                                    </span>
+                                </td>
+                                <td>{{ transacao.get_tipo_display }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- Mensagem quando não há dados -->
+<div class="text-center py-5">
+    <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+    <h5 class="text-muted">Nenhum dado encontrado</h5>
+    <p class="text-muted">Selecione um período e clique em "Gerar Relatório" para ver os dados</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if despesas_categoria %}
+<script>
+// Gráfico de Despesas por Categoria
+const despesasCtx = document.getElementById('despesasChart').getContext('2d');
+const despesasChart = new Chart(despesasCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [
+            {% for item in despesas_categoria %}
+            '{{ item.categoria__nome }}',
+            {% endfor %}
+        ],
+        datasets: [{
+            data: [
+                {% for item in despesas_categoria %}
+                {{ item.total }},
+                {% endfor %}
+            ],
+            backgroundColor: [
+                {% for item in despesas_categoria %}
+                '{{ item.categoria__cor }}',
+                {% endfor %}
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+
+{% if receitas_categoria %}
+<script>
+// Gráfico de Receitas por Categoria
+const receitasCtx = document.getElementById('receitasChart').getContext('2d');
+const receitasChart = new Chart(receitasCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [
+            {% for item in receitas_categoria %}
+            '{{ item.categoria__nome }}',
+            {% endfor %}
+        ],
+        datasets: [{
+            data: [
+                {% for item in receitas_categoria %}
+                {{ item.total }},
+                {% endfor %}
+            ],
+            backgroundColor: [
+                {% for item in receitas_categoria %}
+                '{{ item.categoria__cor }}',
+                {% endfor %}
+            ],
+            borderWidth: 2,
+            borderColor: '#fff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

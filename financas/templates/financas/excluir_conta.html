@@ -1,0 +1,71 @@
+{% extends 'financas/base.html' %}
+
+{% block title %}Excluir Conta - Controle Financeiro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Atenção!</strong> Esta ação não pode ser desfeita e todas as transações relacionadas serão perdidas.
+                </div>
+
+                <div class="mb-4">
+                    <h5>Dados da Conta:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Nome:</strong><br>
+                            {{ conta.nome }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Tipo:</strong><br>
+                            {{ conta.get_tipo_display }}
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <strong>Saldo Atual:</strong><br>
+                            <span class="badge {% if conta.saldo_atual >= 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                R$ {{ conta.saldo_atual|floatformat:2 }}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Status:</strong><br>
+                            <span class="badge {% if conta.ativa %}bg-success{% else %}bg-secondary{% endif %}">
+                                {% if conta.ativa %}Ativa{% else %}Inativa{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% if conta.descricao %}
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <strong>Descrição:</strong><br>
+                            {{ conta.descricao }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lista_contas' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Confirmar Exclusão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

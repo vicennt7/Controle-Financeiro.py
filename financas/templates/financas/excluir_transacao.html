@@ -1,0 +1,75 @@
+{% extends 'financas/base.html' %}
+
+{% block title %}Excluir Transação - Controle Financeiro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Atenção!</strong> Esta ação não pode ser desfeita.
+                </div>
+
+                <div class="mb-4">
+                    <h5>Dados da Transação:</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Descrição:</strong><br>
+                            {{ transacao.descricao }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Valor:</strong><br>
+                            <span class="badge {% if transacao.tipo == 'receita' %}bg-success{% elif transacao.tipo == 'despesa' %}bg-danger{% else %}bg-info{% endif %}">
+                                R$ {{ transacao.valor|floatformat:2 }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <strong>Tipo:</strong><br>
+                            {{ transacao.get_tipo_display }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Data:</strong><br>
+                            {{ transacao.data|date:"d/m/Y" }}
+                        </div>
+                    </div>
+                    {% if transacao.categoria %}
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <strong>Categoria:</strong><br>
+                            <span class="badge" style="background-color: {{ transacao.categoria.cor }}">
+                                {{ transacao.categoria.nome }}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Conta:</strong><br>
+                            {{ transacao.conta.nome }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lista_transacoes' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Confirmar Exclusão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

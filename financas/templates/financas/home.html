@@ -1,0 +1,80 @@
+{% extends 'financas/base.html' %}
+{% load static %}
+
+{% block title %}Controle Financeiro Pessoal - Início{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 text-primary">
+                <i class="fas fa-wallet"></i> Controle Financeiro Pessoal
+            </h1>
+            <p class="lead">Gerencie suas finanças de forma simples e eficiente</p>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-primary mb-3">
+                            <i class="fas fa-chart-line fa-3x"></i>
+                        </div>
+                        <h5 class="card-title">Controle Total</h5>
+                        <p class="card-text">Acompanhe receitas, despesas e saldos em tempo real</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-success mb-3">
+                            <i class="fas fa-chart-pie fa-3x"></i>
+                        </div>
+                        <h5 class="card-title">Relatórios</h5>
+                        <p class="card-text">Visualize seus gastos por categoria e período</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card h-100 text-center border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="text-warning mb-3">
+                            <i class="fas fa-bullseye fa-3x"></i>
+                        </div>
+                        <h5 class="card-title">Metas</h5>
+                        <p class="card-text">Defina e acompanhe suas metas financeiras</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if not user.is_authenticated %}
+        <div class="text-center">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title mb-4">Comece agora!</h4>
+                    <p class="card-text mb-4">Crie sua conta gratuita e comece a controlar suas finanças</p>
+                    <div class="d-grid gap-2 d-md-block">
+                        <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-2">
+                            <i class="fas fa-user-plus me-2"></i>Criar Conta
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>Entrar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center">
+            <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-tachometer-alt me-2"></i>Ir para Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

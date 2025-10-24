@@ -1,0 +1,51 @@
+{% extends 'financas/base.html' %}
+
+{% block title %}Excluir Categoria - Controle Financeiro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Atenção!</strong> Esta ação não pode ser desfeita.
+                </div>
+
+                <div class="mb-4">
+                    <h5>Dados da Categoria:</h5>
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <i class="{{ categoria.icone }} fa-2x" style="color: {{ categoria.cor }}"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0">{{ categoria.nome }}</h6>
+                            <span class="badge bg-secondary">{{ categoria.get_tipo_display }}</span>
+                        </div>
+                    </div>
+                    {% if categoria.descricao %}
+                    <p class="text-muted">{{ categoria.descricao }}</p>
+                    {% endif %}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'lista_categorias' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-1"></i>Confirmar Exclusão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
