@@ -240,6 +240,4 @@ Este projeto está sob a licença MIT. Veja o arquivo LICENSE para mais detalhes
 
 Para suporte ou dúvidas, entre em contato através dos issues do repositório.
 
----
 
-**Desenvolvido com ❤️ usando Django**
